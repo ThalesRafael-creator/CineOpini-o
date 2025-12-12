@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineOpinião - Compartilhe sua Crítica</title>
+    <style>
+        :root {
+            --primary: #e50914;
+            --dark: #141414;
+            --light: #ffffff;
+            --gray: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark);
+            color: var(--light);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: 30px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Formulário */
+        .review-form {
+            background: var(--gray);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 40px;
+        }
+
+        .review-form h2 { margin-top: 0; }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border: none;
+            box-sizing: border-box;
+        }
+
+        textarea { height: 100px; resize: vertical; }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { background-color: #b20710; }
+
+        /* Feed de Críticas */
+        .movie-card {
+            background: white;
+            color: black;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .movie-card img {
+            width: 150px;
+            height: 225px;
+            object-fit: cover;
+        }
+
+        .movie-content {
+            padding: 15px;
+            flex: 1;
+        }
+
+        .movie-title {
+            font-size: 1.5rem;
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .movie-opinion {
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🍿 CineOpinião</h1>
+    <p>A voz do público sobre o cinema</p>
+</header>
+
+<div class="container">
+    <section class="review-form">
+        <h2>Enviar Minha Crítica</h2>
+        <input type="text" id="movieTitle" placeholder="Nome do Filme" required>
+        <textarea id="movieReview" placeholder="O que você achou?"></textarea>
+        <label for="moviePoster">Capa do Filme (PNG/JPG):</label>
+        <input type="file" id="moviePoster" accept="image/png, image/jpeg">
+        <button onclick="addReview()">Publicar Crítica</button>
+    </section>
+
+    <div id="feed">
+        </div>
+</div>
+
+<script>
+    function addReview() {
+        const title = document.getElementById('movieTitle').value;
+        const review = document.getElementById('movieReview').value;
+        const posterInput = document.getElementById('moviePoster');
+        const feed = document.getElementById('feed');
+
+        if (title === '' || review === '') {
+            alert("Por favor, preencha o título e a opinião.");
+            return;
+        }
+
+        // Criar o Card
+        const card = document.createElement('div');
+        card.className = 'movie-card';
+
+        // Lógica da Imagem
+        let imgSrc = 'https://via.placeholder.com/150x225?text=Sem+Foto';
+        
+        if (posterInput.files && posterInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                renderCard(e.target.result);
+            };
+            reader.readAsDataURL(posterInput.files[0]);
+        } else {
+            renderCard(imgSrc);
+        }
+
+        function renderCard(image) {
+            card.innerHTML = `
+                <img src="${image}" alt="Poster">
+                <div class="movie-content">
+                    <h3 class="movie-title">${title}</h3>
+                    <p class="movie-opinion">${review}</p>
+                    <small>Publicado agora por: Público</small>
+                </div>
+            `;
+            feed.prepend(card);
+            
+            // Limpar campos
+            document.getElementById('movieTitle').value = '';
+            document.getElementById('movieReview').value = '';
+            document.getElementById('moviePoster').value = '';
+        }
+    }
+</script>
+
+</body>
+</html>
